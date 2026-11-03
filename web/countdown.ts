@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 import { getCurrentServerTime, initWorker } from './worker-client';
-import { initCommonUI } from './ui';
+import { initCommonUI, replaceUrlParams } from './ui';
 
 let targetInstant: Temporal.Instant | null = null;
 let lastTimeText = '';
@@ -29,11 +29,7 @@ function updateUrl() {
     params.delete('t');
   }
 
-  const newSearch = params.toString();
-  const newUrl = window.location.pathname + (newSearch ? '?' + newSearch : '');
-  if (window.location.search !== (newSearch ? '?' + newSearch : '')) {
-    window.history.replaceState({}, '', newUrl);
-  }
+  replaceUrlParams(params);
 }
 
 function updateTime() {

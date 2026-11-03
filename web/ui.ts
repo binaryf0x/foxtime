@@ -2,6 +2,28 @@ import { Temporal } from 'temporal-polyfill';
 
 const kShowStatsKey = 'show-stats';
 
+export function parseBooleanParam(value: string | null): boolean | null {
+  if (value === null) {
+    return null;
+  }
+  const normalized = value.toLowerCase();
+  if (normalized === 'true' || normalized === '1') {
+    return true;
+  }
+  if (normalized === 'false' || normalized === '0') {
+    return false;
+  }
+  return null;
+}
+
+export function replaceUrlParams(params: URLSearchParams) {
+  const newSearch = params.toString();
+  const newUrl = window.location.pathname + (newSearch ? '?' + newSearch : '');
+  if (window.location.search !== (newSearch ? '?' + newSearch : '')) {
+    window.history.replaceState({}, '', newUrl);
+  }
+}
+
 function populateTimezoneSelect() {
   const timezoneSelect = document.getElementById('timezone') as HTMLSelectElement;
   if (typeof Intl.supportedValuesOf === 'function') {
@@ -24,10 +46,19 @@ function initStats() {
   const statusElements = document.querySelectorAll('.status');
   const showStatsCheckbox = document.getElementById('show-stats') as HTMLInputElement;
 
+  const params = new URLSearchParams(window.location.search);
+  const statsParam = parseBooleanParam(params.get('stats'));
+  if (statsParam !== null) {
+    localStorage.setItem(kShowStatsKey, JSON.stringify(statsParam));
+    params.delete('stats');
+  }
+
   if (!JSON.parse(localStorage.getItem(kShowStatsKey) ?? 'true')) {
     showStatsCheckbox.checked = false;
     statusElements.forEach((el) => el.classList.add('hidden'));
   }
+
+  replaceUrlParams(params);
 
   showStatsCheckbox.addEventListener('change', () => {
     localStorage.setItem(kShowStatsKey, JSON.stringify(showStatsCheckbox.checked));

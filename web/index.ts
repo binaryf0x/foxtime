@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 import { getCurrentServerTime, initWorker } from './worker-client';
-import { initCommonUI } from './ui';
+import { initCommonUI, parseBooleanParam, replaceUrlParams } from './ui';
 
 type SVGElementInHTML = HTMLElement & SVGSVGElement;
 type GElementInHTML = HTMLElement & SVGGElement;
@@ -32,20 +32,34 @@ const showAnalogCheckbox = document.getElementById('show-analog') as HTMLInputEl
 const showDigitalCheckbox = document.getElementById('show-digital') as HTMLInputElement;
 const timezoneSelect = document.getElementById('timezone') as HTMLSelectElement;
 
+const params = new URLSearchParams(window.location.search);
+
+const analogParam = parseBooleanParam(params.get('analog'));
+if (analogParam !== null) {
+  localStorage.setItem(kShowAnalogKey, JSON.stringify(analogParam));
+  params.delete('analog');
+}
 if (!JSON.parse(localStorage.getItem(kShowAnalogKey) ?? 'true')) {
   showAnalogCheckbox.checked = false;
   clock.classList.add('hidden');
+}
+
+const digitalParam = parseBooleanParam(params.get('digital'));
+if (digitalParam !== null) {
+  localStorage.setItem(kShowDigitalKey, JSON.stringify(digitalParam));
+  params.delete('digital');
 }
 if (!JSON.parse(localStorage.getItem(kShowDigitalKey) ?? 'true')) {
   showDigitalCheckbox.checked = false;
   time.classList.add('hidden');
 }
 
-const params = new URLSearchParams(window.location.search);
 const tzParam = params.get('tz');
 if (tzParam) {
   timezoneSelect.value = tzParam;
 }
+
+replaceUrlParams(params);
 
 let lastTime = '??:??:??.?';
 let lastEmojiIndex = -1;
@@ -118,9 +132,5 @@ timezoneSelect.addEventListener('change', () => {
     params.delete('tz');
   }
 
-  const newSearch = params.toString();
-  const newUrl = window.location.pathname + (newSearch ? '?' + newSearch : '');
-  if (window.location.search !== (newSearch ? '?' + newSearch : '')) {
-    window.history.replaceState({}, '', newUrl);
-  }
+  replaceUrlParams(params);
 });
