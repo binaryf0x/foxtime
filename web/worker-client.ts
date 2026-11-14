@@ -49,6 +49,7 @@ export function initWorker(onTimeOriginUpdate?: () => void) {
   const modeDisplay = document.getElementById('mode') as HTMLElement;
   const modeSelect = document.getElementById('network-mode') as HTMLSelectElement;
 
+  delayDisplay.textContent = (initialMeasurementTime * 2).toFixed(2);
   const initialOffset = Date.now() - new Date(performance.now() + timeOrigin).getTime();
   offsetDisplay.textContent = initialOffset.toString();
 
