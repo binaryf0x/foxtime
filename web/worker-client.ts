@@ -1,6 +1,5 @@
 declare global {
   interface Window {
-    PAGE_LOAD_TIME: number;
     INITIAL_SERVER_TIME: number;
     WEB_TRANSPORT_PORT: number;
     WEB_TRANSPORT_CERT: string;
@@ -9,7 +8,12 @@ declare global {
 
 const kNetworkModeKey = 'network-mode';
 
-let timeOrigin = window.INITIAL_SERVER_TIME - window.PAGE_LOAD_TIME / 2;
+const navTiming = performance.getEntriesByType('navigation')[0] as PerformanceResourceTiming | undefined;
+const initialMeasurementTime = navTiming
+  ? (navTiming.requestStart + navTiming.responseStart) / 2
+  : performance.now() / 2;
+
+let timeOrigin = window.INITIAL_SERVER_TIME - initialMeasurementTime;
 let measurementTime: number | null = null;
 let freq: number | null = null;
 let lastSyncRequest = -Infinity;
@@ -22,7 +26,7 @@ export function postToWorker(msg: object) {
 }
 
 export function getCurrentServerTime(now: number = performance.now()): number {
-  const timeSinceData = measurementTime !== null ? now - measurementTime : now - window.PAGE_LOAD_TIME;
+  const timeSinceData = now - (measurementTime ?? initialMeasurementTime);
   const syncThreshold = measurementTime !== null ? 70_000 : 5_000;
   if (timeSinceData > syncThreshold && now - lastSyncRequest > 10_000) {
     lastSyncRequest = now;
