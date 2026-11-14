@@ -9,7 +9,7 @@ declare global {
 
 const kNetworkModeKey = 'network-mode';
 
-let timeOrigin = window.INITIAL_SERVER_TIME - window.PAGE_LOAD_TIME;
+let timeOrigin = window.INITIAL_SERVER_TIME - window.PAGE_LOAD_TIME / 2;
 let measurementTime: number | null = null;
 let freq: number | null = null;
 let lastSyncRequest = -Infinity;
