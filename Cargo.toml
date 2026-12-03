@@ -17,7 +17,7 @@ base64 = "*"
 privdrop = "*"
 nix = { version = "*", features = ["user", "fs"] }
 rust-embed = "*"
-rustls = { version = "*", features = ["ring"] }
+rustls = "*"
 rcgen = { version = "*", features = ["pem"] }
 sha2 = "*"
 time = "*"
